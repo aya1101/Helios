@@ -1,0 +1,130 @@
+Directory:
+Helios/
+  venv/
+  .env
+  schema.sql
+  app/
+    models/
+     init_db.py
+     schema.py
+    database.py
+    init_db.py
+    main.py
+
+Instructions to set up (Using command prompt to run script): 
+*Note: Script is for Windows, it might be different for Mac & Linux
+- Download PostgreSQL from https://www.postgresql.org/download/
+  - Download and activation instructions: https://www.enterprisedb.com/docs/supported-open-source/postgresql/installing/
+  - You might need to take note of: 
+    - database path, for example: C:\Program Files\PostgreSQL\18\
+      - 18 here is the version of PostgreSQL installed
+    - username, default is: postgres
+    - password, whatever you have inputted when installing
+    - port, for example: 5432
+  - To access database: 
+    - Go to your database path, appended with \bin.
+      - for example: C:\program files\postgresql\18\bin 
+    - Script: psql -U your_username 
+      - If using deafult username, it will be: psql -U postgres
+    - It will ask for your password. You might not be able to see the input when typing,
+      but the input is still received, so simply press Enter after entering your password
+    - Script to create database: CREATE DATABASE your_database_name;
+      - In this case, we are using 'helios' as database name: CREATE DATABASE helios;
+    - Script to access an existing database: psql -U your_username -d your_database_name
+    - Addtional Scripts: 
+      - \l : to see list of database
+      - \dt : to see list of tables
+      - \q : to quit psql
+- Go to the Helios folder (This is the folder for the app, can be placed anywhere)
+  - Script: cd your_directory/Helios
+- Create a python virtual environment in Helios folder
+  - In the directory above, it is the venv/ folder
+  - Script: python -m venv venv
+- Activate the virtual environment
+  - Script: venv\Scripts\activate
+- Install the dependencies from requirements.txt
+  - Script: pip install -r requirements.txt
+- Create a .env file for storing DB credentials, and add:
+  ASYNC_DATABASE_URL=postgresql+asyncpg://postgres:yourpassword@localhost:5432/helios
+  SYNC_DATABASE_URL=postgresql+psycopg2://postgres:yourpassword@localhost:5432/helios
+*Note: Replace 'yourpassword' with the password for your PostgreSQL
+       'postgres' is the username
+       '5432' is the port number
+       'helios' is the database name
+       Example Format: postgresql+asyncpg://username:password@localhost:port/database
+       Change them accordingly if they are different
+- There are different instructions in the comments of the .py files to run the files
+**Important Note:
+- There are two ways of creating tables in the database:
+  - Using SQL Scripts (schema.sql)
+    - This uses the files: 
+      - Helios/schema.sql
+      - Helios/app/init_db.py
+  - Using SQLAlchemy
+    - This uses the files:
+      - Helios/app/models/init_db.py
+      - Helios/app/models/schema.py
+
+If there is any mistakes in any files, please mention them
+
+===============================================================================
+PSYCHOLOGICAL TESTS SETUP (NEW FEATURE)
+===============================================================================
+
+Additional Files for Psychological Tests:
+- SetUpFiles/Helios/schema_psychological_tests.sql  - Database schema for tests
+- SetUpFiles/Helios/seed_phq9_test.sql              - PHQ-9, GAD-7, RCADS-25 test data
+- SetUpFiles/Helios/seed_additional_tests.sql       - Additional tests (archived)
+
+Instructions to Import Psychological Tests:
+
+1. Import the test schema (Creates 6 tables):
+   Script (PowerShell):
+   $env:PGPASSWORD='your_password'; psql -U postgres -d helios_db -f "SetUpFiles\Helios\schema_psychological_tests.sql"
+
+   Tables created:
+   - psychological_tests       (Test metadata)
+   - test_questions           (Questions for each test)
+   - question_options         (Answer options)
+   - user_test_sessions       (User test sessions & results)
+   - user_test_responses      (Individual answers)
+   - user_test_subscales      (Subscale scores for multi-dimensional tests)
+
+2. Import test data (3 psychological tests):
+   Script (PowerShell):
+   $env:PGPASSWORD='your_password'; psql -U postgres -d helios_db -f "SetUpFiles\Helios\seed_phq9_test.sql"
+
+   Tests included:
+   - PHQ-9: Depression assessment (9 questions, for adults 18+)
+   - GAD-7: Anxiety assessment (7 questions, for adults 18+)
+   - RCADS-25: Child/adolescent anxiety & depression (25 questions, ages 8-17)
+     - 5 subscales: Separation Anxiety, Social Phobia, Generalized Anxiety, 
+       Panic Disorder, Major Depression
+
+Note: Replace 'your_password' with your PostgreSQL password
+      Replace 'helios_db' with your actual database name if different
+
+3. Verify tests were imported:
+   Script:
+   psql -U postgres -d helios_db -c "SELECT test_code, test_name, total_questions FROM psychological_tests;"
+
+   Expected output:
+   PHQ9      | PHQ-9 - Patient Health Questionnaire                  | 9
+   GAD7      | GAD-7 - Generalized Anxiety Disorder Assessment       | 7
+   RCADS25   | RCADS-25 - Revised Child Anxiety and Depression Scale | 25
+
+4. Access tests via web UI:
+   - Chat interface: http://localhost:3000/
+   - Tests page: http://localhost:3000/tests.html
+
+API Endpoints for Tests:
+- GET  /tests                  - List all available tests
+- GET  /tests/<test_code>      - Get test details with questions
+- POST /tests/start            - Start a new test session
+- POST /tests/answer           - Save a test answer
+- POST /tests/complete         - Complete test and get results
+- GET  /tests/history          - Get user's test history
+
+For more details, see:
+- PSYCHOLOGICAL_TESTS_SETUP.md
+- QUICKSTART_TESTS.md

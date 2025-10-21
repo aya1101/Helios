@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Helios — Chat Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-content">
+        <div class="header-left">
+          <h1>🌤️ Helios — Mental Wellness Assistant</h1>
+          <p class="subtitle">An empathetic AI companion for emotional support</p>
+        </div>
+        <div class="header-right">
+          <span id="userDisplay" class="user-display"></span>
+          <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div id="chat" class="chat"></div>
+
+      <form id="form" class="composer">
+        <input id="input" placeholder="Type your message..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+
+      <section class="notes">
+        <p><strong>Note:</strong> Helios is a supportive tool and not a replacement for professional mental health care. If you are in crisis or immediate danger, please contact local emergency services or a trusted professional.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

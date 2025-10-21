@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psychological Tests - Helios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #577E89 0%, #4A6B76 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .test-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .test-item {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .test-item:hover {
+            border-color: #577E89;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(87, 126, 137, 0.3);
+        }
+        
+        .test-item h3 {
+            color: #577E89;
+            margin-bottom: 10px;
+        }
+        
+        .test-item.selected {
+            border-color: #577E89;
+            background: #f0f5f7;
+        }
+        
+        .test-item p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #577E89;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .question-container {
+            display: none;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+        }
+        
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            border-color: #577E89;
+            background: #f0f5f7;
+        }
+        
+        .option.selected {
+            border-color: #577E89;
+            background: #577E89;
+            color: white;
+        }
+        
+        .button {
+            background: #577E89;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .button:hover {
+            background: #4A6B76;
+            transform: translateY(-2px);
+        }
+        
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .progress {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #577E89, #4A6B76);
+            height: 100%;
+            transition: width 0.3s;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #577E89, #4A6B76);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px auto;
+        }
+        
+        .severity {
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        .severity.minimal { background: #4caf50; color: white; }
+        .severity.mild { background: #8bc34a; color: white; }
+        .severity.moderate { background: #ff9800; color: white; }
+        .severity.moderately_severe { background: #ff5722; color: white; }
+        .severity.severe { background: #f44336; color: white; }
+        
+        .recommendations {
+            background: #f5f7ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Psychological Tests</h1>
+            <p>Assess your mental well-being</p>
+        </div>
+        
+        <!-- Test List -->
+        <div class="card" id="testList">
+            <h2>Select a test</h2>
+            <div class="test-list" id="tests">
+                <!-- Tests will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Test Questions -->
+        <div class="card question-container" id="testQuestions">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p id="progressText" style="color: #666; margin-bottom: 20px;">Question 1/9</p>
+            
+            <div id="questionsArea">
+                <!-- Questions will be loaded here -->
+            </div>
+            
+            <button class="button" id="submitBtn" onclick="submitTest()">Submit</button>
+        </div>
+        
+        <!-- Results -->
+        <div class="card result-container" id="results">
+            <h2>Results</h2>
+            <div class="score-circle" id="scoreCircle">0</div>
+            <h3 id="interpretation"></h3>
+            <div class="severity" id="severityBadge"></div>
+            <div class="recommendations" id="recommendations"></div>
+            <button class="button" onclick="location.reload()">Take another test</button>
+        </div>
+    </div>
+    
+    <script>
+    const USER_ID = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'; // Sample user
+        let currentTest = null;
+        let currentSessionId = null;
+        let responses = {};
+        
+        // Load tests on page load
+        async function loadTests() {
+            const res = await fetch('/tests');
+            const data = await res.json();
+            
+            const testsHtml = data.tests.map(test => `
+                <div class="test-item" onclick="startTest('${test.test_code}')">
+                    <h3>${test.test_name}</h3>
+                    <p>${test.description || 'Psychological assessment test'}</p>
+                    <span class="badge">${test.total_questions} questions</span>
+                    <span class="badge">${test.category}</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('tests').innerHTML = testsHtml;
+        }
+        
+        // Start test
+        async function startTest(testCode) {
+            const res = await fetch('/tests/start', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    user_id: USER_ID,
+                    test_code: testCode
+                })
+            });
+            
+            const data = await res.json();
+            currentSessionId = data.session_id;
+            currentTest = data.test;
+            responses = {};
+            
+            // Hide test list, show questions
+            document.getElementById('testList').style.display = 'none';
+            document.getElementById('testQuestions').style.display = 'block';
+            
+            renderQuestions();
+        }
+        
+        // Render questions
+        function renderQuestions() {
+            const questionsHtml = currentTest.questions.map((q, index) => `
+                <div class="question">
+                    <h3>Question ${q.question_number}: ${q.question_text}</h3>
+                    <div class="options">
+                        ${q.options.map(opt => `
+                            <div class="option" 
+                                 data-question="${q.question_id}" 
+                                 data-option="${opt.option_id}"
+                                 onclick="selectOption(${q.question_id}, ${opt.option_id})">
+                                ${opt.option_text}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('questionsArea').innerHTML = questionsHtml;
+            updateProgress();
+        }
+        
+        // Select option
+        async function selectOption(questionId, optionId) {
+            // Visual feedback
+            const options = document.querySelectorAll(`[data-question="${questionId}"]`);
+            options.forEach(opt => opt.classList.remove('selected'));
+            event.target.classList.add('selected');
+            
+            // Save response
+            responses[questionId] = optionId;
+            
+            await fetch('/tests/answer', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    session_id: currentSessionId,
+                    question_id: questionId,
+                    selected_option_id: optionId
+                })
+            });
+            
+            updateProgress();
+        }
+        
+        // Update progress
+        function updateProgress() {
+            const totalQuestions = currentTest.questions.length;
+            const answered = Object.keys(responses).length;
+            const percentage = (answered / totalQuestions) * 100;
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = 
+                `Question ${answered}/${totalQuestions}`;
+            
+            // Enable submit if all answered
+            document.getElementById('submitBtn').disabled = answered < totalQuestions;
+        }
+        
+        // Submit test
+        async function submitTest() {
+            const res = await fetch('/tests/complete', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    session_id: currentSessionId
+                })
+            });
+            
+            const result = await res.json();
+            
+            if (result.error) {
+                alert(result.message || 'Error completing the test');
+                return;
+            }
+            
+            // Show results
+            document.getElementById('testQuestions').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            document.getElementById('scoreCircle').textContent = result.total_score;
+            document.getElementById('interpretation').textContent = result.interpretation;
+            
+            const badge = document.getElementById('severityBadge');
+            badge.textContent = result.interpretation;
+            badge.className = 'severity ' + result.severity_level;
+            
+            document.getElementById('recommendations').innerHTML = 
+                '<strong>Recommendations:</strong><br>' + result.recommendations;
+        }
+        
+        // Initialize
+        loadTests();
+    </script>
+</body>
+</html>
